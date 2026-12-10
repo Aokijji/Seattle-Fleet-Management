@@ -1,0 +1,20 @@
+CREATE TABLE active_fleet (
+    fleet_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    equip_id TEXT NOT NULL,
+    license TEXT,
+    year SMALLINT,
+    make VARCHAR(100),
+    model VARCHAR(100),
+    description TEXT,
+    department VARCHAR(100),
+    in_service_date DATE,
+    estimated_replacement_year SMALLINT,
+    equipment_type VARCHAR(100),
+    in_service_cost NUMERIC(14, 2),
+    asset_weight_category VARCHAR(100),
+    system_group VARCHAR(100),
+    fuel_type VARCHAR(100),
+    snapshot_date DATE NOT NULL,
+    source_updated_at TIMESTAMPTZ NOT NULL,
+    ingested_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
