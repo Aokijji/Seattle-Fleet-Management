@@ -6,16 +6,15 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 from datetime import datetime, timezone
 
- 
 # -------------------------------
 # Initial setup with retry handling
 # -------------------------------
 
-# 1. URL and paramaters for api request
+# 1. URL and parameters for api request
 url = "https://data.seattle.gov/resource/enxu-fgzb.json"
 params = {"$limit": 10000}
 
-# 2. Metadata URL and paramaters for api request
+# 2. Metadata URL and parameters for api request
 metadata_url = "https://data.seattle.gov/api/views/enxu-fgzb.json"
 
 
@@ -42,14 +41,13 @@ def create_api_session():
     return session
 
 
-
 def get_fleet_information():
     try:
         with create_api_session() as session:
-            response = session.get(url, params=params, timeout=(5,30))
+            response = session.get(url, params=params, timeout=(5, 30))
             response.raise_for_status()
             rows = response.json()
-    
+
     except requests.exceptions.Timeout:
         print("API request timed out after retry handling")
         raise
@@ -71,6 +69,7 @@ def get_fleet_information():
         raise
     return rows
 
+
 def get_metadata():
     with create_api_session() as session:
         response = session.get(metadata_url, timeout=(5, 30))
@@ -78,14 +77,13 @@ def get_metadata():
         metadata = response.json()
 
     source_updated_at = datetime.fromtimestamp(
-    metadata["rowsUpdatedAt"],
-    tz=timezone.utc,
+        metadata["rowsUpdatedAt"],
+        tz=timezone.utc,
     )
     snapshot_date = source_updated_at.date()
     return source_updated_at, snapshot_date
 
-    
-   
+
 def sample_output():
     rows = get_fleet_information()
     print(json.dumps(rows, indent=2))

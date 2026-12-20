@@ -1,0 +1,179 @@
+table FundingResults
+	lineageTag: 3da25e06-bf6e-5f6a-9608-5e3b2659cbc2
+
+	measure 'Plan budget' = SELECTEDVALUE(FundingResults[Budget], MEDIANX(ALL(FundingResults[Budget]), FundingResults[Budget]))
+		formatString: "$"#,0
+		lineageTag: f6e044e0-5db8-5575-ab33-2734f5bbf2a7
+
+	measure 'Plan priority' = SELECTEDVALUE(StrategyChoice[Priority order], "Most overdue")
+		lineageTag: 5e4c59dd-1fa5-5324-850e-5be2b7414bc7
+
+	measure 'Count funded' = VAR Cap = [Plan budget] VAR Choice = [Plan priority] RETURN CALCULATE(SELECTEDVALUE(FundingResults[Funded]), REMOVEFILTERS(FundingResults), FundingResults[Budget] = Cap, FundingResults[Priority order] = Choice)
+		formatString: #,0
+		lineageTag: 473326bb-e894-59e8-88c2-9ab9bb640b81
+
+	measure 'Still overdue' = VAR Cap = [Plan budget] VAR Choice = [Plan priority] RETURN CALCULATE(SELECTEDVALUE(FundingResults[Remaining]), REMOVEFILTERS(FundingResults), FundingResults[Budget] = Cap, FundingResults[Priority order] = Choice)
+		formatString: #,0
+		lineageTag: 66ce76bc-d762-5c00-9a6d-81e87b35b514
+
+	measure 'Share addressed' = VAR Cap = [Plan budget] VAR Choice = [Plan priority] RETURN CALCULATE(SELECTEDVALUE(FundingResults[Backlog funded]), REMOVEFILTERS(FundingResults), FundingResults[Budget] = Cap, FundingResults[Priority order] = Choice)
+		formatString: 0.0%
+		lineageTag: 65d82ddc-dade-5def-b024-30a14e7d3721
+
+	measure 'Modeled spend' = VAR Cap = [Plan budget] VAR Choice = [Plan priority] RETURN CALCULATE(SELECTEDVALUE(FundingResults[Spend]), REMOVEFILTERS(FundingResults), FundingResults[Budget] = Cap, FundingResults[Priority order] = Choice)
+		formatString: "$"#,0
+		lineageTag: 8aa7a458-66d7-58fc-848e-99d08f21b1a0
+
+	measure 'Budget left' = VAR Cap = [Plan budget] VAR Choice = [Plan priority] RETURN CALCULATE(SELECTEDVALUE(FundingResults[Unused funds]), REMOVEFILTERS(FundingResults), FundingResults[Budget] = Cap, FundingResults[Priority order] = Choice)
+		formatString: "$"#,0
+		lineageTag: 88d461bd-3644-577f-9cd8-0bd3da2a81af
+
+	measure 'Unpriced backlog' = VAR Cap = [Plan budget] VAR Choice = [Plan priority] RETURN CALCULATE(SELECTEDVALUE(FundingResults[Price needed]), REMOVEFILTERS(FundingResults), FundingResults[Budget] = Cap, FundingResults[Priority order] = Choice)
+		formatString: #,0
+		lineageTag: 9682ce90-0d5a-54fd-8c85-4848712d97b1
+
+	measure 'Extra required' = VAR Cap = [Plan budget] VAR Choice = [Plan priority] RETURN CALCULATE(SELECTEDVALUE(FundingResults[Funding gap]), REMOVEFILTERS(FundingResults), FundingResults[Budget] = Cap, FundingResults[Priority order] = Choice)
+		formatString: "$"#,0
+		lineageTag: dbfdea5a-f9bc-5374-83c5-6bdaea76bcb5
+
+	measure 'Long overdue' = VAR Cap = [Plan budget] VAR Choice = [Plan priority] RETURN CALCULATE(SELECTEDVALUE(FundingResults[6+ years funded]), REMOVEFILTERS(FundingResults), FundingResults[Budget] = Cap, FundingResults[Priority order] = Choice)
+		formatString: #,0
+		lineageTag: c4adafce-b764-5698-b9a7-c9124ea87c75
+
+	measure 'Compared count' = VAR Cap = [Plan budget] RETURN CALCULATE(SELECTEDVALUE(FundingResults[Funded]), FundingResults[Budget] = Cap)
+		formatString: #,0
+		lineageTag: f1bc6bd2-21b5-5097-8452-0550deea9b30
+
+	measure 'Compared severe' = VAR Cap = [Plan budget] RETURN CALCULATE(SELECTEDVALUE(FundingResults[6+ years funded]), FundingResults[Budget] = Cap)
+		formatString: #,0
+		lineageTag: 18877e4d-94d3-52b1-acea-ac06e58b6141
+
+	measure 'Plan scope' = FORMAT([Plan budget], "$#,0") & "   /   " & [Plan priority]
+		lineageTag: ebfaebea-863b-547f-8ea4-a8212af8b4e7
+
+	measure 'Report date' = MAX(FundingResults[Snapshot])
+		formatString: mmm d, yyyy
+		lineageTag: c194c303-fdd5-529d-8d11-93b7f755b5b9
+
+	column 'Priority order'
+		dataType: string
+		lineageTag: e87d4277-849b-51b8-adcf-12ed9218e419
+		summarizeBy: none
+		sourceColumn: Priority order
+
+	column Budget
+		dataType: double
+		formatString: "$"#,0
+		lineageTag: 2c3ca524-7cd1-54ff-af53-955ada992dc9
+		summarizeBy: sum
+		sourceColumn: Budget
+
+		annotation SummarizationSetBy = Automatic
+
+	column Funded
+		dataType: int64
+		formatString: #,0
+		lineageTag: a3bb2732-4659-502a-bb42-90c891d84ff3
+		summarizeBy: sum
+		sourceColumn: Funded
+
+		annotation SummarizationSetBy = Automatic
+
+	column Remaining
+		dataType: int64
+		formatString: #,0
+		lineageTag: da45dfa5-2ee3-5c76-865f-b8d5714dd1c6
+		summarizeBy: sum
+		sourceColumn: Remaining
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Backlog funded'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: dd4b33a3-d7fb-5d68-9d29-15e3b18b2868
+		summarizeBy: sum
+		sourceColumn: Backlog funded
+
+		annotation SummarizationSetBy = Automatic
+
+	column Spend
+		dataType: double
+		formatString: "$"#,0
+		lineageTag: 0d386495-1c3b-595c-aff4-547a651becfa
+		summarizeBy: sum
+		sourceColumn: Spend
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Unused funds'
+		dataType: double
+		formatString: "$"#,0
+		lineageTag: 25055119-789f-5086-bc38-355494f78fca
+		summarizeBy: sum
+		sourceColumn: Unused funds
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Years late funded'
+		dataType: int64
+		formatString: #,0
+		lineageTag: e5bbab8d-d2bc-5040-a604-0404cb27f3bb
+		summarizeBy: sum
+		sourceColumn: Years late funded
+
+		annotation SummarizationSetBy = Automatic
+
+	column '6+ years funded'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 143a13be-5eaf-56c4-b5ef-5ee32a9e8875
+		summarizeBy: sum
+		sourceColumn: 6+ years funded
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Price needed'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 8c8d530a-ea84-5e29-a845-8f4d1930502d
+		summarizeBy: sum
+		sourceColumn: Price needed
+
+		annotation SummarizationSetBy = Automatic
+
+	column Snapshot
+		dataType: dateTime
+		formatString: mmm d, yyyy
+		lineageTag: 9930a09a-8e4a-5da0-9a93-a8d108c6c4e7
+		summarizeBy: none
+		sourceColumn: Snapshot
+
+		variation Variation
+			isDefault
+			relationship: 20caa16c-2e22-457d-be4c-21a90746799d
+			defaultHierarchy: LocalDateTable_42372ea6-c263-4d75-9e46-cb54514a237e.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Funding gap'
+		dataType: double
+		formatString: "$"#,0
+		lineageTag: ca1ca5c6-5074-53a3-9bbc-30c9747c3960
+		summarizeBy: sum
+		sourceColumn: Funding gap
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FundingResults = m
+		mode: import
+		source =
+				let
+				    Book = Excel.Workbook(File.Contents(PlanningWorkbook), null, true),
+				    Data = Book{[Item="FundingResults", Kind="Table"]}[Data],
+				    Typed = Table.TransformColumnTypes(Data, {{"Priority order", type text}, {"Budget", type number}, {"Funded", Int64.Type}, {"Remaining", Int64.Type}, {"Backlog funded", type number}, {"Spend", type number}, {"Unused funds", type number}, {"Years late funded", Int64.Type}, {"6+ years funded", Int64.Type}, {"Price needed", Int64.Type}, {"Snapshot", type date}, {"Funding gap", type number}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

@@ -1,5 +1,5 @@
 requests
-pydantic
-SQLAlchemy
+pydantic>=2,<3
+SQLAlchemy>=2,<3
 psycopg[binary]
 python-dotenv

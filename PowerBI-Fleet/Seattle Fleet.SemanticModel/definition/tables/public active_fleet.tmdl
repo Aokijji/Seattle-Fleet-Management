@@ -1,0 +1,342 @@
+table 'public active_fleet'
+	lineageTag: fab31a7a-9f71-40c0-8ca9-fbde1581624f
+
+	measure 'Fleet count' = COALESCE(COUNTROWS('public active_fleet'), 0)
+		formatString: #,0
+		displayFolder: Planning
+		lineageTag: afca01fc-2ebb-4c70-b9c0-6e4042b7490b
+
+	measure 'Past due assets' = CALCULATE([Fleet count], 'public active_fleet'[Replacement Status] = "Past Due")
+		formatString: #,0
+		displayFolder: Planning
+		lineageTag: 19efcadd-ee03-44d5-ab10-467d25aec97f
+
+	measure 'Past due assets share' = DIVIDE([Past due assets], CALCULATE([Fleet count], REMOVEFILTERS('public active_fleet'[Replacement Status])))
+		formatString: 0.0%
+		displayFolder: Planning
+		lineageTag: cf9d7745-59ba-4c4f-8443-88c794325235
+
+	measure 'Due this year assets' = CALCULATE([Fleet count], 'public active_fleet'[Replacement Status] = "Due This Year")
+		formatString: #,0
+		displayFolder: Planning
+		lineageTag: 020c05db-91f7-4656-b86f-544d5bd091b7
+
+	measure 'Due this year assets share' = DIVIDE([Due this year assets], CALCULATE([Fleet count], REMOVEFILTERS('public active_fleet'[Replacement Status])))
+		formatString: 0.0%
+		displayFolder: Planning
+		lineageTag: 113d11ed-f0d2-4810-8bb5-d6ac203040d8
+
+	measure 'Upcoming assets' = CALCULATE([Fleet count], 'public active_fleet'[Replacement Status] = "Upcoming")
+		formatString: #,0
+		displayFolder: Planning
+		lineageTag: 97952582-9306-4b43-b8e6-b98658e3ae26
+
+	measure 'Upcoming assets share' = DIVIDE([Upcoming assets], CALCULATE([Fleet count], REMOVEFILTERS('public active_fleet'[Replacement Status])))
+		formatString: 0.0%
+		displayFolder: Planning
+		lineageTag: d5a6833a-6403-40ae-9b6b-fd8f0ef64184
+
+	measure Unscheduled = CALCULATE([Fleet count], 'public active_fleet'[Replacement Status] = "Unknown")
+		formatString: #,0
+		displayFolder: Planning
+		lineageTag: 462ad273-73ca-4c60-af24-6ce115c437e6
+
+	measure 'Later years' = CALCULATE([Fleet count], 'public active_fleet'[Replacement Status] = "Outside Window")
+		formatString: #,0
+		displayFolder: Planning
+		lineageTag: 329b6702-5578-4bbe-ae81-ab092ed5d6c3
+
+	measure 'Mean delay' = AVERAGEX(FILTER('public active_fleet', 'public active_fleet'[Replacement Status] = "Past Due"), YEAR('public active_fleet'[snapshot_date]) - 'public active_fleet'[estimated_replacement_year])
+		formatString: 0.0
+		displayFolder: Planning
+		lineageTag: c5b18269-7900-433d-bdee-df9ef4392bf1
+
+	measure 'As of' = MAX('public active_fleet'[snapshot_date])
+		formatString: mmm d, yyyy
+		displayFolder: Planning
+		lineageTag: 66cfddab-2fb4-4826-9025-4d8673703031
+
+	column fleet_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 9d561589-2f1b-4563-b005-5381d5622678
+		summarizeBy: sum
+		sourceColumn: fleet_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column equip_id
+		dataType: string
+		lineageTag: 47debd69-0a78-486c-83ae-5059a333ad6d
+		summarizeBy: none
+		sourceColumn: equip_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: bb6a9ab9-64f5-403b-a272-0af5f6830358
+		summarizeBy: sum
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column make
+		dataType: string
+		lineageTag: 61595fce-89cf-4c54-b473-b45376c41c48
+		summarizeBy: none
+		sourceColumn: make
+
+		annotation SummarizationSetBy = Automatic
+
+	column model
+		dataType: string
+		lineageTag: 8966a7a6-6d42-4125-b967-3b59bf7a319e
+		summarizeBy: none
+		sourceColumn: model
+
+		annotation SummarizationSetBy = Automatic
+
+	column description
+		dataType: string
+		lineageTag: 87004073-9896-4062-896d-fa36886c66ad
+		summarizeBy: none
+		sourceColumn: description
+
+		annotation SummarizationSetBy = Automatic
+
+	column department
+		dataType: string
+		lineageTag: 8e6435d3-d376-470b-80d2-09d415755c87
+		summarizeBy: none
+		sourceColumn: department
+
+		annotation SummarizationSetBy = Automatic
+
+	column in_service_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 70ee7812-4745-4c94-9962-560bc9d926c9
+		summarizeBy: none
+		sourceColumn: in_service_date
+
+		variation Variation
+			isDefault
+			relationship: cf25dd14-33d4-4da8-9e35-37ad67db4023
+			defaultHierarchy: LocalDateTable_88b58ad3-c3ae-46ea-bf87-faa787d0c0fe.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column estimated_replacement_year
+		dataType: int64
+		formatString: 0
+		lineageTag: 3d1d1499-1137-4e54-8313-e7d68e339b6f
+		summarizeBy: sum
+		sourceColumn: estimated_replacement_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column equipment_type
+		dataType: string
+		lineageTag: 9e4a5164-d71a-4fb9-b6d0-eb683ff90503
+		summarizeBy: none
+		sourceColumn: equipment_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column in_service_cost
+		dataType: double
+		lineageTag: d08ccc2f-8bff-43d6-a09f-24c10f812ec4
+		summarizeBy: sum
+		sourceColumn: in_service_cost
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column asset_weight_category
+		dataType: string
+		lineageTag: db9cd2dc-8c07-4a67-8f3d-1f77ab5f70d3
+		summarizeBy: none
+		sourceColumn: asset_weight_category
+
+		annotation SummarizationSetBy = Automatic
+
+	column system_group
+		dataType: string
+		lineageTag: 654807de-9830-4219-bcba-9f0186a873d4
+		summarizeBy: none
+		sourceColumn: system_group
+
+		annotation SummarizationSetBy = Automatic
+
+	column fuel_type
+		dataType: string
+		lineageTag: 629c2338-9968-457c-8d51-fb6681d4eacb
+		summarizeBy: none
+		sourceColumn: fuel_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column snapshot_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 657db6df-c7a5-46fa-9f83-6a83ed4fd45a
+		summarizeBy: none
+		sourceColumn: snapshot_date
+
+		variation Variation
+			isDefault
+			relationship: f2d8f934-45df-419c-8dc1-159051f18a48
+			defaultHierarchy: LocalDateTable_11ee0e9c-8c03-4234-b22e-cd6f76eb6a83.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column source_updated_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 28659850-cc46-4303-af13-43c1136ca3c9
+		summarizeBy: none
+		sourceColumn: source_updated_at
+
+		variation Variation
+			isDefault
+			relationship: 1eff8846-0ad2-4e3a-b49c-52196cd5c907
+			defaultHierarchy: LocalDateTable_10e9bf75-e7e9-4edb-8689-b11b99288d3d.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column ingested_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: a513bdb1-1292-4e34-84ff-cc017a4d1f65
+		summarizeBy: none
+		sourceColumn: ingested_at
+
+		variation Variation
+			isDefault
+			relationship: 04b6aa06-4e28-43d9-8623-4c6f961081ad
+			defaultHierarchy: LocalDateTable_182736f7-02ca-47d9-a5cc-55a912c94d80.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column license
+		dataType: string
+		lineageTag: f9579cf4-db50-4ef9-9bf9-d77794556703
+		summarizeBy: none
+		sourceColumn: license
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Replacement Year Status' =
+			
+			IF(
+			    ISBLANK('public active_fleet'[estimated_replacement_year]),
+			    "Missing",
+			    "Recorded"
+			)
+		lineageTag: 49fea532-e5af-419e-abdf-8b938ae28326
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Model Year Age' =
+			
+			VAR ModelYear = 'public active_fleet'[year]
+			VAR SnapshotDate = 'public active_fleet'[snapshot_date]
+			RETURN
+			    IF(
+			        ISBLANK(ModelYear) || ISBLANK(SnapshotDate),
+			        BLANK(),
+			        YEAR(SnapshotDate) - ModelYear
+			    )
+		formatString: 0
+		lineageTag: 1647bba0-b152-4e96-8d8c-924c77f0c56c
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Age Band' =
+			
+			VAR Age = 'public active_fleet'[Model Year Age]
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			        ISBLANK(Age), "Unknown",
+			        Age < 0, "Future model year",
+			        Age < 5, "0–4",
+			        Age < 10, "5–9",
+			        Age < 15, "10–14",
+			        Age < 20, "15–19",
+			        "20+"
+			    )
+		lineageTag: 619495d0-7a5f-480f-a170-d1aad7ef84a2
+		summarizeBy: none
+		sortByColumn: 'Age Band Sort'
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Age Band Sort' =
+			
+			VAR Age = 'public active_fleet'[Model Year Age]
+			RETURN
+			 SWITCH(TRUE(), ISBLANK(Age), 7, Age < 0, 6, Age < 5, 1, Age < 10, 2, Age < 15, 3, Age < 20, 4, 5)
+		formatString: 0
+		lineageTag: de1692da-ef4c-4406-bf49-86658c3b98a7
+		summarizeBy: sum
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Replacement Status' =
+			
+			VAR DueYear = 'public active_fleet'[estimated_replacement_year]
+			VAR SnapshotYear = YEAR('public active_fleet'[snapshot_date])
+			VAR UpcomingLimit = SnapshotYear + 5
+			
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			        ISBLANK(DueYear) || ISBLANK(SnapshotYear) || DueYear <= 0, "Unknown",
+			        DueYear < SnapshotYear, "Past Due",
+			        DueYear = SnapshotYear, "Due This Year",
+			        DueYear <= UpcomingLimit, "Upcoming",
+			        "Outside Window"
+			    )
+		lineageTag: d46d9e05-49dd-45d3-9b34-92bb79cb21bc
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Overdue band' = IF('public active_fleet'[Replacement Status] = "Past Due", VAR Gap = YEAR('public active_fleet'[snapshot_date]) - 'public active_fleet'[estimated_replacement_year] RETURN SWITCH(TRUE(), Gap <= 2, "1-2 yrs", Gap <= 5, "3-5 yrs", Gap <= 10, "6-10 yrs", "11+ yrs"))
+		lineageTag: 11da1f27-d6ba-4374-b12b-274ee1605d63
+		summarizeBy: none
+		sortByColumn: 'Overdue order'
+
+	column 'Overdue order' = IF('public active_fleet'[Replacement Status] = "Past Due", VAR Gap = YEAR('public active_fleet'[snapshot_date]) - 'public active_fleet'[estimated_replacement_year] RETURN SWITCH(TRUE(), Gap <= 2, 1, Gap <= 5, 2, Gap <= 10, 3, 4))
+		isHidden
+		lineageTag: 9531b377-d167-4a03-b551-e4487c0dd2f1
+		summarizeBy: none
+
+	partition 'public active_fleet' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5432", "seattle_fleet"),
+				    public_active_fleet = Source{[Schema="public",Item="active_fleet"]}[Data],
+				    LatestRelease = List.Max(public_active_fleet[source_updated_at])
+				in
+				    Table.SelectRows(public_active_fleet, each [source_updated_at] = LatestRelease)
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

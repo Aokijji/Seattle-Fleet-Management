@@ -4,3 +4,27 @@ __pycache__/
 .pytest_cache/
 benchmarking/runs.json
 data/errors/
+
+airflow/logs/
+
+airflow/config/airflow.cfg
+
+# Local settings, environments and run artifacts
+.env.*
+!.env.example
+*.py[cod]
+*.log
+*.tmp
+~$*
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+node_modules/
+**/.pbi/
+*.pbix
+*.abf
+*.inspect.ndjson
+/seattle_fleet.xlsx
+/outputs/fleet-planning/*.xlsx
+!/outputs/fleet-planning/Seattle Fleet Replacement Planning.xlsx

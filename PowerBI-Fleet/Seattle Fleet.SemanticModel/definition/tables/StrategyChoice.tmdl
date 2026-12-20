@@ -1,0 +1,21 @@
+table StrategyChoice
+	lineageTag: 88a6166c-500a-5265-b658-233a39a4eb3f
+
+	column 'Priority order'
+		dataType: string
+		lineageTag: 0f2103c8-af9c-5878-ab20-461725b413b3
+		summarizeBy: none
+		sourceColumn: Priority order
+
+	partition StrategyChoice = m
+		mode: import
+		source =
+				let
+				    Book = Excel.Workbook(File.Contents(PlanningWorkbook), null, true),
+				    Data = Book{[Item="FundingResults", Kind="Table"]}[Data],
+				    Typed = Table.TransformColumnTypes(Data, {{"Priority order", type text}}, "en-US")
+				in
+				    Table.Distinct(Table.SelectColumns(Typed, {"Priority order"}))
+
+	annotation PBI_ResultType = Table
+

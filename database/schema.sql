@@ -16,5 +16,6 @@ CREATE TABLE active_fleet (
     fuel_type VARCHAR(100),
     snapshot_date DATE NOT NULL,
     source_updated_at TIMESTAMPTZ NOT NULL,
-    ingested_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+    ingested_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (source_updated_at, equip_id)
 );

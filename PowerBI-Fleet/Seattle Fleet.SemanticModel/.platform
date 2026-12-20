@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Seattle Fleet"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "5767678c-6b3a-499c-91e4-47b234a5f190"
+  }
+}

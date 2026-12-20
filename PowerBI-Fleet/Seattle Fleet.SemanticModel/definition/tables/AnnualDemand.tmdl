@@ -1,0 +1,139 @@
+table AnnualDemand
+	lineageTag: 7841279f-0204-5ea7-9848-ee6e7c0bf46a
+
+	measure 'Projected need' = CALCULATE(SUM(AnnualDemand[Estimated cost]), AnnualDemand[Years ahead] > 0)
+		formatString: "$"#,0
+		lineageTag: c86ff174-ef43-52b9-ab76-4cf65e8b7c9c
+
+	measure 'Annual allowance' = CALCULATE(SUM(AnnualDemand[Annual budget]), AnnualDemand[Years ahead] > 0)
+		formatString: "$"#,0
+		lineageTag: d260e2bf-17eb-5336-8845-ded82a313468
+
+	measure 'Unfunded cost' = CALCULATE(SUM(AnnualDemand[Shortfall]), AnnualDemand[Years ahead] > 0)
+		formatString: "$"#,0
+		lineageTag: 9e1a717a-1f0a-5929-be5c-50e4dcacbb2f
+
+	measure 'No quote' = CALCULATE(SUM(AnnualDemand[Unpriced]), AnnualDemand[Years ahead] > 0)
+		formatString: #,0
+		lineageTag: 9dd500d4-027e-5548-b63f-b56af9284a93
+
+	measure 'Forecast rate' = CALCULATE(MAX(AnnualDemand[Growth]), AnnualDemand[Years ahead] > 0)
+		formatString: 0.0%
+		lineageTag: dbbb144f-6ba8-5aa6-956b-2e1c22e227d1
+
+	column 'Due year'
+		dataType: int64
+		formatString: 0
+		lineageTag: 37561ff3-4bde-5a9e-aeed-37fe57d0b963
+		summarizeBy: sum
+		sourceColumn: Due year
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Assets due'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 250fe2ce-fba0-5d76-b997-c3043228d7a1
+		summarizeBy: sum
+		sourceColumn: Assets due
+
+		annotation SummarizationSetBy = Automatic
+
+	column Unpriced
+		dataType: int64
+		formatString: #,0
+		lineageTag: 4aa2ef17-86d9-57bf-9af5-80f8f474060f
+		summarizeBy: sum
+		sourceColumn: Unpriced
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Historical cost'
+		dataType: double
+		formatString: "$"#,0
+		lineageTag: 58ed95f4-402d-5587-9226-de5e5e4786ab
+		summarizeBy: sum
+		sourceColumn: Historical cost
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Years ahead'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 2c33eff4-876d-539f-af4a-3f063bcb69be
+		summarizeBy: sum
+		sourceColumn: Years ahead
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Estimated cost'
+		dataType: double
+		formatString: "$"#,0
+		lineageTag: 4e65f842-db40-5f4a-8ac4-a9133f9a1d25
+		summarizeBy: sum
+		sourceColumn: Estimated cost
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Annual budget'
+		dataType: double
+		formatString: "$"#,0
+		lineageTag: 02dab839-3415-55db-9134-1f88a83e1a80
+		summarizeBy: sum
+		sourceColumn: Annual budget
+
+		annotation SummarizationSetBy = Automatic
+
+	column Shortfall
+		dataType: double
+		formatString: "$"#,0
+		lineageTag: 8ae5ec4a-1fff-5108-993c-792ff22a0744
+		summarizeBy: sum
+		sourceColumn: Shortfall
+
+		annotation SummarizationSetBy = Automatic
+
+	column Surplus
+		dataType: double
+		formatString: "$"#,0
+		lineageTag: c96c5051-f15a-527e-9cbe-8b6d485a6ffc
+		summarizeBy: sum
+		sourceColumn: Surplus
+
+		annotation SummarizationSetBy = Automatic
+
+	column Growth
+		dataType: double
+		formatString: 0.0%
+		lineageTag: d97d3341-3325-5c28-8924-90be51fd5b43
+		summarizeBy: sum
+		sourceColumn: Growth
+
+		annotation SummarizationSetBy = Automatic
+
+	column Snapshot
+		dataType: dateTime
+		formatString: mmm d, yyyy
+		lineageTag: cb2218b5-ccfe-5024-bb7b-1f4dc76301a0
+		summarizeBy: none
+		sourceColumn: Snapshot
+
+		variation Variation
+			isDefault
+			relationship: 9b15bcc9-da08-4163-9a46-43ddb9cc0060
+			defaultHierarchy: LocalDateTable_1869d012-eda2-4bc7-8c2a-ac9e43b2e3a9.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition AnnualDemand = m
+		mode: import
+		source =
+				let
+				    Book = Excel.Workbook(File.Contents(PlanningWorkbook), null, true),
+				    Data = Book{[Item="AnnualDemand", Kind="Table"]}[Data],
+				    Typed = Table.TransformColumnTypes(Data, {{"Due year", Int64.Type}, {"Assets due", Int64.Type}, {"Unpriced", Int64.Type}, {"Historical cost", type number}, {"Years ahead", Int64.Type}, {"Estimated cost", type number}, {"Annual budget", type number}, {"Shortfall", type number}, {"Surplus", type number}, {"Growth", type number}, {"Snapshot", type date}}, "en-US")
+				in
+				    Table.SelectRows(Typed, each [Years ahead] > 0 and [Years ahead] <= 5)
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,31 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["PlanningWorkbook", "public active_fleet", "FundingResults", "StrategyChoice", "AnnualDemand", "PriceSensitivity"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table 'public active_fleet'
+ref table DateTableTemplate_8faaef92-4bb2-4a70-8b63-aed6c9321aec
+ref table LocalDateTable_88b58ad3-c3ae-46ea-bf87-faa787d0c0fe
+ref table LocalDateTable_11ee0e9c-8c03-4234-b22e-cd6f76eb6a83
+ref table LocalDateTable_10e9bf75-e7e9-4edb-8689-b11b99288d3d
+ref table LocalDateTable_182736f7-02ca-47d9-a5cc-55a912c94d80
+ref table FundingResults
+ref table StrategyChoice
+ref table AnnualDemand
+ref table PriceSensitivity
+ref table LocalDateTable_42372ea6-c263-4d75-9e46-cb54514a237e
+ref table LocalDateTable_1869d012-eda2-4bc7-8c2a-ac9e43b2e3a9
+ref table LocalDateTable_67debbb4-e53e-44f6-8f3f-a5c7c6d676b0
+
+ref cultureInfo en-US
+

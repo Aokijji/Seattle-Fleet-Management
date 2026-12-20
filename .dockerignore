@@ -1,0 +1,6 @@
+# The Airflow image installs dependencies. Source code is mounted at runtime.
+**
+!requirements.txt
+!airflow/
+airflow/**
+!airflow/Dockerfile

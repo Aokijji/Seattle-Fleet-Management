@@ -1,0 +1,7 @@
+expression PlanningWorkbook = "C:\Projects\SeattleVehicleManagement\outputs\fleet-planning\Seattle Fleet Replacement Planning.xlsx" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 03f1b6d2-0c67-42c4-b192-e5622cd83095
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+

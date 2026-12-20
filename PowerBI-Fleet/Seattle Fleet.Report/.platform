@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Seattle Fleet"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "0bbb3601-c59f-4ba4-8918-455b0249bf63"
+  }
+}

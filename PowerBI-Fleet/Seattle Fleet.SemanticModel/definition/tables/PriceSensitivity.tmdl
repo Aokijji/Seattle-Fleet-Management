@@ -1,0 +1,102 @@
+table PriceSensitivity
+	lineageTag: 3e449bc9-1dfc-5405-b2de-357a10422ec1
+
+	measure 'Scenario total' = SELECTEDVALUE(PriceSensitivity[Five-year cost])
+		formatString: "$"#,0
+		lineageTag: 3c3bb725-2097-5c9a-be05-1308dc6f41f8
+
+	column 'Price path'
+		dataType: string
+		lineageTag: b7491c08-30d4-5bfe-801c-667fc2537449
+		summarizeBy: none
+		sourceColumn: Price path
+
+	column Growth
+		dataType: double
+		formatString: 0.0%
+		lineageTag: c1bd798d-3fc9-5f26-9816-233f22497883
+		summarizeBy: sum
+		sourceColumn: Growth
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Year 1'
+		dataType: double
+		formatString: "$"#,0
+		lineageTag: 969a7ceb-276e-5743-a023-281cd538220c
+		summarizeBy: sum
+		sourceColumn: Year 1
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Year 2'
+		dataType: double
+		formatString: "$"#,0
+		lineageTag: 621bc57f-e1e6-55b5-b30f-48ca41470c61
+		summarizeBy: sum
+		sourceColumn: Year 2
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Year 3'
+		dataType: double
+		formatString: "$"#,0
+		lineageTag: 9681a29d-1c95-5f86-954d-bac33b1332eb
+		summarizeBy: sum
+		sourceColumn: Year 3
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Year 4'
+		dataType: double
+		formatString: "$"#,0
+		lineageTag: 80a9cd24-3ebe-51a3-a2f8-ceff03a67645
+		summarizeBy: sum
+		sourceColumn: Year 4
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Year 5'
+		dataType: double
+		formatString: "$"#,0
+		lineageTag: 47b95a79-3849-5229-8d6f-342b6a31fdc2
+		summarizeBy: sum
+		sourceColumn: Year 5
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Five-year cost'
+		dataType: double
+		formatString: "$"#,0
+		lineageTag: b5a48c2a-f874-529e-8053-cdd51d32e827
+		summarizeBy: sum
+		sourceColumn: Five-year cost
+
+		annotation SummarizationSetBy = Automatic
+
+	column Snapshot
+		dataType: dateTime
+		formatString: mmm d, yyyy
+		lineageTag: 0aa3b89a-d204-5831-abb7-15090efc00be
+		summarizeBy: none
+		sourceColumn: Snapshot
+
+		variation Variation
+			isDefault
+			relationship: 984f0c67-b0a4-4490-a85e-50d84b2fd9f3
+			defaultHierarchy: LocalDateTable_67debbb4-e53e-44f6-8f3f-a5c7c6d676b0.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition PriceSensitivity = m
+		mode: import
+		source =
+				let
+				    Book = Excel.Workbook(File.Contents(PlanningWorkbook), null, true),
+				    Data = Book{[Item="PriceSensitivity", Kind="Table"]}[Data],
+				    Typed = Table.TransformColumnTypes(Data, {{"Price path", type text}, {"Growth", type number}, {"Year 1", type number}, {"Year 2", type number}, {"Year 3", type number}, {"Year 4", type number}, {"Year 5", type number}, {"Five-year cost", type number}, {"Snapshot", type date}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

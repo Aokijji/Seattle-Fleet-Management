@@ -1,11 +1,12 @@
 """Define and validate the fields of a Seattle fleet equipment record."""
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from datetime import datetime
 from decimal import Decimal
 
+
 class Fleet(BaseModel):
-    equipid: str
-    license: str | None = None 
+    equipid: str = Field(pattern=r"\S")
+    license: str | None = None
     year: int | None = None
     make: str | None = None
     model: str | None = None
